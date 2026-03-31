@@ -25,9 +25,26 @@ resource "aws_iam_role_policy" "combined_access" {
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
-      { Effect = "Allow", Action = ["dynamodb:Scan"], Resource = [var.dynamodb_table_arn] },
-      { Effect = "Allow", Action = ["s3:PutObject"], Resource = ["${var.reports_bucket_arn}/*"] },
-      { Effect = "Allow", Action = ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"], Resource = ["*"] }
+      { 
+        Effect = "Allow", 
+        Action = ["dynamodb:Scan", "dynamodb:GetItem", "dynamodb:PutItem"], 
+        Resource = [var.dynamodb_table_arn] 
+      },
+      { 
+        Effect = "Allow", 
+        Action = ["s3:PutObject", "s3:GetObject"], 
+        Resource = ["${var.reports_bucket_arn}/*"] 
+      },
+      { 
+        Effect = "Allow", 
+        Action = ["polly:SynthesizeSpeech"], 
+        Resource = ["*"] # AI-сервіси зазвичай не мають ресурсних ARN
+      },
+      { 
+        Effect = "Allow", 
+        Action = ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"], 
+        Resource = ["*"] 
+      }
     ]
   })
 }
@@ -47,6 +64,7 @@ resource "aws_lambda_function" "main" {
     }
   }
 }
+
 output "lambda_arn" { value = aws_lambda_function.main.arn }
 output "invoke_arn" { value = aws_lambda_function.main.invoke_arn }
 output "function_name" { value = aws_lambda_function.main.function_name }

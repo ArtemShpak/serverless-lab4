@@ -37,6 +37,10 @@ module "scheduler" {
   schedule_expression = "cron(0 9 ? * MON *)" # Щопонеділка о 09:00 [cite: 198]
 }
 
-output "api_url" {
-  value = "${module.api_gateway.api_endpoint}/reports/weekly/latest"
+output "latest_report_url" {
+  value = module.api_gateway.latest_report_url
+}
+
+output "audio_report_url" {
+  value = module.api_gateway.audio_report_url
 }
